@@ -36,5 +36,26 @@ const BACKEND_URL = "https://helvetic-trade-ai.onrender.com";
 fetch(BACKEND_URL + "/")
   .then(r => r.json())
   .then(data => console.log("Backend:", data))
-  .catch(err => console.error(err));
+  .catch(err => console.error(err))
+  async function quote() {
+  const s = el('symbol').value.trim().toUpperCase();
+  if (!s) return;
+  el('q').textContent = 'Caricamento…';
+  try {
+    const res = await fetch(
+      BACKEND_URL + '/api/quote?symbol=' + encodeURIComponent(s)
+    );
+    const d = await res.json();
+    if (!res.ok || !d.close) {
+      throw new Error(d.message || d.error || 'Prezzo non disponibile');
+    }
+    el('q').textContent =
+      `${d.symbol || s}: ${d.close} ${d.currency || ''}
+Variazione: ${Number(d.percent_change).toFixed(2)}%
+Data: ${d.datetime || '—'}`;
+  } catch (e) {
+    el('q').textContent = 'Errore: ' + e.message;
+  }
+}
+
 </script></html>
