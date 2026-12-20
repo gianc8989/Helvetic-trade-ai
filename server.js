@@ -3,25 +3,31 @@ import express from "express";
 const app = express();
 
 app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "https://gianc8989.github.io");
-  res.header("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Content-Type");
+  res.header("Access-Control-Allow-Origin", "*");
   next();
 });
-
-app.use(express.json());
 
 app.get("/", (req, res) => {
   res.json({
     name: "HELVETIC TRADE AI",
-    version: "1.0",
+    version: "1.0.1",
     status: "online"
   });
 });
 
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log("Server online on port " + PORT);
+app.get("/api/quote", async (req, res) => {
+  try {
+    const symbol = req.query.symbol || "AAPL";
+    const url = new URL("https://api.twelvedata.com/quote");
+    url.searchParams.set("symbol", symbol);
+    url.searchParams.set("apikey", process.env.TWELVE_DATA_API_KEY);
+    const response = await fetch(url);
+    res.json(await response.json());
+  } catch {
+    res.status(500).json({ error: "Market data unavailable" });
+  }
 });
+
+app.listen(process.env.PORT || 3000);
+
 
