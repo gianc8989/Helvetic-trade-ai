@@ -27,7 +27,14 @@ app.get("/api/quote", async (req, res) => {
     res.status(500).json({ error: "Market data unavailable" });
   }
 });
-
+app.get('/api/diagnostic', (req, res) => {
+  const key = process.env.TWELVE_DATA_API_KEY || '';
+  res.json({
+    present: Boolean(key),
+    length: key.length,
+    spaces: /\s/.test(key)
+  });
+});
 app.listen(process.env.PORT || 3000);
 
 
